@@ -103,7 +103,12 @@ export default function Home() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ prompt: cleanPrompt, modelIds: [modelA, modelB] }),
       });
-      const payload: unknown = await response.json();
+      let payload: unknown = null;
+      try {
+        payload = await response.json();
+      } catch {
+        // Non-JSON body (e.g. an HTML error page from a proxy or host); handled below.
+      }
       if (!response.ok) {
         const message = typeof payload === "object" && payload !== null && "error" in payload && typeof payload.error === "string"
           ? payload.error
